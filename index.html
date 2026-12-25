@@ -302,7 +302,7 @@ nav button.on svg{stroke:var(--gold)}
 .modal h3{font-size:18px;font-weight:900;margin-bottom:6px}
 .modal p{font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.6}
 .toast{
-  position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);
+  position:fixed;left:50%;top:82px;transform:translateX(-50%) translateY(-16px);
   z-index:70;background:rgba(14,26,22,.98);border:1px solid var(--line);
   color:var(--ink);font-size:12.5px;font-weight:700;padding:10px 16px;border-radius:99px;
   box-shadow:0 18px 40px -16px #000;opacity:0;transition:all .3s cubic-bezier(.2,.8,.2,1);
@@ -818,31 +818,38 @@ function renderAll(){
 let NEG = null;
 
 const ME_TALK = [
-  '«اللاعب ده ابن النادي وبيلعب بقلب. الفلوس مش كل حاجة.»',
-  '«أنا مش ببيع وهم، أنا بجيب لك لاعب يفرق معاك ٥ سنين.»',
-  '«اتكلم مع أي مدرب اشتغل معاه، هقولك نفس الكلام.»',
-  '«الراجل ده محترم ومنضبط، مش هيعمل لك مشاكل في الدريسينج روم.»'
+  'اللاعب ده ابن النادي وبيلعب بقلب.',
+  'أنا جايب لك لاعب يفرق معاك سنين، مش صفقة يوم.',
+  'اسأل أي مدرب اشتغل معاه، هيقولك نفس الكلام.',
+  'الراجل منضبط، مش هيعمل لك مشاكل في الدريسينج روم.'
 ];
 const CLUB_TALK = [
-  '«كلامك مقنع يا أستاذ، خلّينا نكمل.»',
-  '«أنا حاسس إنك فاهم شغلك.»',
-  '«طيب… أنا معاك في المبدأ.»',
-  '«الرئيس بيحب اللاعيبة اللي عندها شخصية، وده واضح.»'
+  'كلامك مقنع. ثقتي فيك زادت.',
+  'حلو. أنا حاسس إنك فاهم شغلك.',
+  'طيب، أنا معاك في المبدأ.',
+  'الرئيس بيحب اللاعيبة اللي عندها شخصية.'
 ];
 const ME_PUSH = [
-  '«عمولتي لازم تبقى {c}، أنا اللي جايب اللاعب ده ليك.»',
-  '«{c} مش رقم كبير على صفقة زي دي.»',
-  '«شوف السوق، كل الوكلاء بياخدوا أكتر من {c}.»'
+  'عمولتي {c}. أنا اللي جايب اللاعب ده.',
+  '{c} على صفقة زي دي مش كتير.',
+  'خلّيها {c} وأنا أقفل معاك النهاردة.',
+  'أنا شايف إن {c} رقم عادل.'
 ];
 const CLUB_PUSH = [
-  '«استنى استنى… الرقم ده عالي شوية.»',
-  '«أنا مش مقتنع بالعمولة دي، بس اسمعني.»',
-  '«الرئيس هيقول إيه لما يشوف الفاتورة؟»'
+  '{c}؟ ده كتير. الرئيس هيقول إيه؟',
+  'أنا مش مقتنع بالرقم ده، وصبري بيخلص.',
+  'شوف، {c} أعلى من اللي حسبناه.',
+  'الفلوس دي مش بسيطة علينا.'
 ];
-const CLUB_WAIT = [
-  '«خليني أكلم الرئيس وأرجعلك.»',
-  '«استنى… ممكن نظبط مكافأة إضافية.»',
-  '«تمام، خلّيني أشوف الميزانية تاني.»'
+const ME_BLUFF = [
+  'عندي عرض من نادي تاني. قرروا بسرعة.',
+  'في نادي مستني ردّي، فأنا مش مستعجل.',
+  'السوق فيه أسعار أحسن من كده.'
+];
+const CLUB_BLUFF = [
+  'الأسلوب ده مش عاجبني… بس هشوف الرقم.',
+  'خد بالك، أنا مش بحب الضغط.',
+  'طيب. بس ده آخر كلام.'
 ];
 
 function openNego(offerId){
@@ -852,8 +859,11 @@ function openNego(offerId){
   const startTrust = 50 + (owns('suit')?14:0) + (owns('office')?10:0);
   const startPat = 100 + (owns('sec')?10:0) + (owns('watch')?18:0) + (owns('office')?10:0);
   NEG = {o, c, trust: startTrust, patience: startPat, maxPat: startPat, demand: o.baseComm, log: [], done:false, busy:false};
-  NEG.log.push({who:'club', text:`أهلاً يا كابتن. ${o.player} لاعب يهمنا جدًا. إحنا عارضين ${moneyAr(o.value)} قيمة الصفقة، والراتب السنوي ${moneyAr(o.salary)}.`});
-  NEG.log.push({who:'me', text:`أهلاً ${o.dir}. خلّينا نتكلم في العمولة: ${pct(o.baseComm)} وأنا أظبطلك التوقيع.`});
+  NEG.log.push({who:'club', text:`معاك ${o.dir} من ${c.name}.`});
+  NEG.log.push({who:'club', text:`${o.player} لاعب يهمنا جدًا.`});
+  NEG.log.push({who:'club', text:`عرضنا ${moneyAr(o.value)} قيمة الصفقة، ومقدم ${moneyAr(o.bonus)}.`});
+  NEG.log.push({who:'club', text:`راتب سنوي ${moneyAr(o.salary)}.`});
+  NEG.log.push({who:'me', text:`أنا عايز عمولة ${pct(o.baseComm)}، وأنا أظبطلك التوقيع.`});
   renderSheet();
   beep(430,0.09,'triangle',0.04);
 }
@@ -913,6 +923,13 @@ function chance(){
 }
 
 function log(who, text){ NEG.log.push({who, text}); }
+function pickFresh(arr, key){
+  if(!NEG.recent) NEG.recent = {};
+  let i = Math.floor(Math.random()*arr.length);
+  if(arr.length > 1 && NEG.recent[key] === i) i = (i+1) % arr.length;
+  NEG.recent[key] = i;
+  return arr[i];
+}
 
 function act(kind){
   if(!NEG || NEG.done || NEG.busy) return;
@@ -920,15 +937,15 @@ function act(kind){
   if(kind==='talk'){
     NEG.trust = clamp(NEG.trust+12,0,100);
     NEG.patience -= 8;
-    log('me', pick(ME_TALK)); log('club', pick(CLUB_TALK));
+    log('me', pickFresh(ME_TALK,'talk')); log('club', pickFresh(CLUB_TALK,'clubtalk'));
     beep(560,0.07,'sine',0.04);
   }
   else if(kind==='push'){
     NEG.demand = Math.min(15, +(NEG.demand+1.5).toFixed(1));
     NEG.trust = clamp(NEG.trust-9,0,100);
     NEG.patience -= 14;
-    log('me', pick(ME_PUSH).replace('{c}', pct(NEG.demand)));
-    log('club', pick(CLUB_PUSH));
+    log('me', pickFresh(ME_PUSH,'push').replace('{c}', pct(NEG.demand)));
+    log('club', pickFresh(CLUB_PUSH,'clubpush').replace('{c}', pct(NEG.demand)));
     beep(380,0.08,'square',0.035);
   }
   else if(kind==='wait'){
@@ -937,27 +954,29 @@ function act(kind){
       const add = Math.round(o.value*0.02/10e3)*10e3;
       o.bonus += add;
       NEG.trust = clamp(NEG.trust+5,0,100);
-      log('club', pick(CLUB_WAIT) + ` خد ${money(add)} زيادة على المقدم.`);
+      log('me', 'خد وقتك. أنا مش مستعجل.');
+      log('club', `خلّيني أشوف الميزانية… تمام، زوّدتلك ${moneyAr(add)} على المقدم.`);
       toast('النادي زوّد المقدم');
     } else {
       NEG.trust = clamp(NEG.trust-3,0,100);
-      log('club', '«مفيش جديد يا كابتن، نفس العرض.»');
+      log('me', 'خد وقتك. أنا مش مستعجل.');
+      log('club', 'مفيش جديد يا كابتن. لسه على نفس العرض.');
     }
     beep(300,0.07,'sine',0.03);
   }
   else if(kind==='bluff'){
     if(NEG.trust < 45){
-      log('me','«عندي عرض أحسن من نادي تاني، قرروا بسرعة.»');
-      log('club','«طيب… خلاص. مش هنقبل الأسلوب ده. الصفقة انتهت.»');
+      log('me', pickFresh(ME_BLUFF,'bluff'));
+      log('club', 'خلاص. إحنا مش هنكمل بالطريقة دي.');
       NEG.done = true;
-      finish(false, 'النادي حس إنك بتضغط عليه بزيادة وانسحب من التفاوض.');
+      finish(false, 'ضغطت عليه وهو مش واثق فيك، فانسحب من التفاوض.');
       return;
     }
     NEG.demand = Math.min(15, +(NEG.demand+3.5).toFixed(1));
     NEG.trust = clamp(NEG.trust-20,0,100);
     NEG.patience -= 22;
-    log('me','«في نادي تاني جاهز يدفع أكتر، فأنا مش مستعجل.»');
-    log('club','«كلامك بيزعل… بس خلّينا نشوف الرقم.»');
+    log('me', pickFresh(ME_BLUFF,'bluff'));
+    log('club', pickFresh(CLUB_BLUFF,'clubbluff'));
     beep(300,0.1,'sawtooth',0.03);
   }
   else if(kind==='close'){
@@ -973,7 +992,7 @@ function act(kind){
 
   if(NEG.patience <= 0){
     NEG.done = true;
-    log('club','«إحنا طولنا أوي يا كابتن. الصفقة اتلغت.»');
+    log('club','إحنا طولنا أوي. الصفقة اتلغت.');
     renderSheet();
     setTimeout(()=>finish(false,'صبر النادي خلص وهو مش مقتنع، فسحب العرض.'), 700);
     return;
