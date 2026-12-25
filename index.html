@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070d0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>سمسار لعيبة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#070d0b; --bg2:#0a1310; --panel:#0f1a16; --panel2:#132420;
+  --line:rgba(230,193,90,.14); --line2:rgba(255,255,255,.06);
+  --green:#12b76a; --green-d:#0b7a49; --pitch:#0b3d2e;
+  --gold:#e6c15a; --gold-d:#b58e2e; --gold-l:#f7e3a1;
+  --ink:#eef5f1; --muted:#8ba39a; --red:#ef5350; --blue:#4aa8ff;
+  --r:18px; --shadow:0 18px 40px -18px rgba(0,0,0,.9);
+}
+html,body{margin:0;padding:0;height:100%}
+body{
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(18,183,106,.16), transparent 60%),
+    radial-gradient(700px 400px at 100% 100%, rgba(230,193,90,.08), transparent 60%),
+    var(--bg);
+  color:var(--ink);
+  font-family:'Tajawal','Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;
+  font-size:15px; line-height:1.5;
+  overscroll-behavior-y:none;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input{font-family:inherit}
+h1,h2,h3,h4,p{margin:0}
+.hide{display:none !important}
+
+/* ===== shell ===== */
+#app{
+  position:relative; width:100%; max-width:470px; margin:0 auto;
+  min-height:100dvh; display:flex; flex-direction:column;
+  background:linear-gradient(180deg,#08110e 0%, #060b09 100%);
+  box-shadow:0 0 90px rgba(0,0,0,.9);
+  overflow:hidden;
+}
+@media(min-width:700px){
+  #app{border-left:1px solid rgba(255,255,255,.05);border-right:1px solid rgba(255,255,255,.05)}
+  body{padding:0}
+}
+.pitch-lines{
+  position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 2px, transparent 2px 64px);
+  mask-image:linear-gradient(180deg, rgba(0,0,0,.9), transparent 70%);
+}
+/* ===== HUD ===== */
+.hud{
+  position:sticky; top:0; z-index:20;
+  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+  background:linear-gradient(180deg, rgba(6,11,9,.98) 60%, rgba(6,11,9,.72));
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.hud-top{display:flex;align-items:center;gap:10px}
+.brand{display:flex;flex-direction:column;line-height:1.05;flex:1;min-width:0}
+.brand b{font-size:16px;font-weight:900;letter-spacing:.2px}
+.brand b em{color:var(--gold);font-style:normal}
+.brand span{font-size:10.5px;color:var(--muted);letter-spacing:.5px}
+.avatar{
+  width:42px;height:42px;border-radius:14px;flex:none;
+  background:linear-gradient(160deg,#1b3b2f,#0c1a15);
+  border:1px solid rgba(230,193,90,.35);
+  display:grid;place-items:center;position:relative;
+  box-shadow:inset 0 0 18px rgba(18,183,106,.18);
+}
+.avatar svg{width:24px;height:24px}
+.lvl{
+  position:absolute;bottom:-6px;left:-6px;background:var(--gold);color:#20180a;
+  font-size:10px;font-weight:900;padding:1px 6px;border-radius:9px;
+  border:2px solid #08110e;
+}
+.money{
+  display:flex;flex-direction:column;align-items:flex-end;flex:none;
+  background:linear-gradient(160deg, rgba(230,193,90,.14), rgba(230,193,90,.04));
+  border:1px solid rgba(230,193,90,.32); border-radius:14px; padding:5px 11px;
+}
+.money small{font-size:9.5px;color:var(--gold-l);opacity:.85;letter-spacing:.5px}
+.money b{font-size:15px;font-weight:900;color:var(--gold-l);font-variant-numeric:tabular-nums}
+.xpbar{margin-top:9px;display:flex;align-items:center;gap:8px}
+.xpbar .track{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.xpbar .fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--green-d),var(--green));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.xpbar span{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hud-stats{display:flex;gap:6px;margin-top:8px}
+.pill{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:5px;
+  font-size:11px;color:var(--muted);background:rgba(255,255,255,.035);
+  border:1px solid var(--line2);border-radius:11px;padding:5px 4px;
+}
+.pill b{color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
+.pill.gold{border-color:rgba(230,193,90,.25)}
+.pill.gold b{color:var(--gold-l)}
+
+/* ===== content ===== */
+main{flex:1;overflow-y:auto;padding:14px 14px 108px;position:relative;z-index:2;-webkit-overflow-scrolling:touch}
+.screen{animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sec-title{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 10px}
+.sec-title h2{font-size:16px;font-weight:900}
+.sec-title .sub{font-size:11px;color:var(--muted)}
+.chip{font-size:10.5px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--gold-l);background:rgba(230,193,90,.07)}
+.hint{font-size:12px;color:var(--muted);background:rgba(18,183,106,.06);border:1px dashed rgba(18,183,106,.25);border-radius:14px;padding:9px 12px;margin-bottom:12px}
+
+/* offer card */
+.offer{
+  position:relative; border-radius:var(--r); padding:14px; margin-bottom:12px;
+  background:linear-gradient(165deg, rgba(255,255,255,.055), rgba(255,255,255,.015));
+  border:1px solid var(--line2);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+.offer::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--green),transparent)}
+.offer.tier2::before{background:linear-gradient(180deg,var(--gold),transparent)}
+.offer.tier3::before{background:linear-gradient(180deg,#7c5cff,var(--gold))}
+.offer-top{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.crest{
+  width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;
+  font-weight:900;font-size:14px;color:#08110e;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.25), 0 6px 14px -8px #000;
+}
+.offer-top .who{flex:1;min-width:0}
+.offer-top .who b{display:block;font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.offer-top .who span{font-size:11px;color:var(--muted)}
+.tag{font-size:9.5px;padding:2px 7px;border-radius:7px;background:rgba(255,255,255,.07);color:var(--muted);border:1px solid var(--line2);white-space:nowrap}
+.tag.hot{background:rgba(239,83,80,.12);color:#ffb3b1;border-color:rgba(239,83,80,.3)}
+.offer-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.kv{background:rgba(0,0,0,.28);border:1px solid var(--line2);border-radius:11px;padding:7px 10px}
+.kv small{display:block;font-size:9.5px;color:var(--muted)}
+.kv b{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.kv b.g{color:var(--green)}
+.kv b.au{color:var(--gold-l)}
+
+/* buttons */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:12px 16px;border-radius:14px;font-weight:900;font-size:14px;
+  background:linear-gradient(165deg,#19d07c,#0e9a5a); color:#04150d;
+  box-shadow:0 10px 24px -12px rgba(18,183,106,.9), inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .12s ease, filter .2s;
+  width:100%;
+}
+.btn:active{transform:scale(.975)}
+.btn.ghost{background:rgba(255,255,255,.05);color:var(--ink);border:1px solid var(--line2);box-shadow:none}
+.btn.gold{background:linear-gradient(165deg,var(--gold-l),var(--gold-d));color:#241a05;box-shadow:0 10px 24px -12px rgba(230,193,90,.8), inset 0 1px 0 rgba(255,255,255,.45)}
+.btn.danger{background:rgba(239,83,80,.12);color:#ffb3b1;border:1px solid rgba(239,83,80,.35);box-shadow:none}
+.btn.sm{padding:9px 12px;font-size:12.5px;border-radius:12px}
+.btn:disabled{opacity:.42;filter:grayscale(.5);box-shadow:none}
+.row{display:flex;gap:8px}
+.row .btn{width:auto;flex:1}
+/* ===== bottom nav ===== */
+nav{
+  position:fixed; bottom:0; left:0; right:0; z-index:30;
+  max-width:470px; margin:0 auto;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  background:linear-gradient(0deg, rgba(6,11,9,.99) 55%, rgba(6,11,9,.7));
+  backdrop-filter:blur(16px);
+  border-top:1px solid var(--line);
+  display:grid; grid-template-columns:repeat(4,1fr); gap:4px;
+}
+nav button{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:7px 2px;border-radius:13px;color:var(--muted);font-size:10.5px;font-weight:700;
+  transition:color .2s, background .2s;
+}
+nav button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--gold-l);background:rgba(230,193,90,.09)}
+nav button.on svg{stroke:var(--gold)}
+
+/* ===== league ===== */
+.league-head{
+  border-radius:var(--r);padding:13px 14px;margin-bottom:12px;
+  background:linear-gradient(150deg, rgba(18,183,106,.18), rgba(230,193,90,.06));
+  border:1px solid var(--line);
+}
+.league-head b{font-size:14px;font-weight:900;display:block}
+.league-head span{font-size:11px;color:var(--muted)}
+.tbl{width:100%;border-collapse:separate;border-spacing:0 4px;font-size:12.5px}
+.tbl th{font-size:10px;color:var(--muted);font-weight:700;padding:0 6px 4px;text-align:center}
+.tbl th:nth-child(2){text-align:right}
+.tbl td{padding:8px 6px;background:rgba(255,255,255,.035);text-align:center;font-variant-numeric:tabular-nums}
+.tbl tr td:first-child{border-radius:0 11px 11px 0}
+.tbl tr td:last-child{border-radius:11px 0 0 11px}
+.tbl td.club{text-align:right;font-weight:800;white-space:nowrap}
+.tbl tr.me td{background:rgba(230,193,90,.12)}
+.tbl .dot{display:inline-block;width:6px;height:6px;border-radius:99px;margin-inline-end:5px;vertical-align:middle}
+.pos{font-weight:900;color:var(--muted)}
+.pos.top{color:var(--green)}
+.pos.bot{color:var(--red)}
+
+/* ===== shop ===== */
+.item{
+  display:flex;gap:11px;align-items:flex-start;
+  border-radius:var(--r);padding:12px;margin-bottom:10px;
+  background:linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,.012));
+  border:1px solid var(--line2);
+}
+.item .ico{
+  width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:19px;
+  background:rgba(230,193,90,.1);border:1px solid rgba(230,193,90,.22);
+}
+.item .body{flex:1;min-width:0}
+.item b{font-size:13.5px;font-weight:900;display:block}
+.item p{font-size:11.5px;color:var(--muted);margin-top:2px}
+.item .buy{flex:none;align-self:center}
+.owned{border-color:rgba(18,183,106,.35);background:linear-gradient(160deg,rgba(18,183,106,.12),rgba(18,183,106,.03))}
+.owned .ico{background:rgba(18,183,106,.14);border-color:rgba(18,183,106,.3)}
+.price{font-size:12px;font-weight:900;color:var(--gold-l);font-variant-numeric:tabular-nums}
+
+/* ===== negotiation ===== */
+.sheet{
+  position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#0a1512,#050a08);
+  animation:up .3s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.sheet-head{
+  padding:calc(12px + env(safe-area-inset-top)) 14px 12px;
+  border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;
+  max-width:470px;width:100%;margin:0 auto;
+}
+.sheet-head .t{flex:1}
+.sheet-head b{font-size:14.5px;font-weight:900;display:block}
+.sheet-head span{font-size:11px;color:var(--muted)}
+.iconbtn{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.06);display:grid;place-items:center;border:1px solid var(--line2);font-size:16px;color:var(--muted)}
+.sheet-body{flex:1;overflow-y:auto;padding:14px 14px 18px;max-width:470px;width:100%;margin:0 auto;display:flex;flex-direction:column}
+.sheet-body .chat{flex:1;min-height:120px;max-height:none}
+.sheet-body .cards{margin-top:auto}
+.deal-banner{
+  border-radius:16px;padding:12px 14px;margin-bottom:14px;
+  background:linear-gradient(150deg, rgba(230,193,90,.14), rgba(18,183,106,.08));
+  border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.deal-banner .v{font-size:17px;font-weight:900;color:var(--gold-l);font-variant-numeric:tabular-nums}
+.deal-banner small{font-size:10px;color:var(--muted);display:block}
+.meter{margin-bottom:12px}
+.meter .lab{display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:5px;color:var(--muted)}
+.meter .lab b{color:var(--ink);font-variant-numeric:tabular-nums}
+.meter .track{height:9px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;border:1px solid var(--line2)}
+.meter .fill{height:100%;border-radius:99px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.fill.trust{background:linear-gradient(90deg,#0e9a5a,#2ee08d)}
+.fill.pat{background:linear-gradient(90deg,#b58e2e,#f7e3a1)}
+.fill.comm{background:linear-gradient(90deg,#4a6bff,#8f6bff)}
+.chat{
+  display:flex;flex-direction:column;gap:8px;margin:14px 0;
+  max-height:190px;overflow-y:auto;padding:2px;
+}
+.svgi{width:22px;height:22px;display:block}
+.item .ico .svgi{width:21px;height:21px;color:var(--gold-l)}
+.bigico{
+  width:62px;height:62px;border-radius:20px;margin:0 auto 12px;display:grid;place-items:center;
+  background:linear-gradient(160deg,rgba(230,193,90,.16),rgba(18,183,106,.08));
+  border:1px solid rgba(230,193,90,.3);color:var(--gold-l);
+}
+.bigico .svgi{width:32px;height:32px}
+.bubble{
+  font-size:12.5px;padding:8px 11px;border-radius:13px;max-width:88%;
+  background:rgba(255,255,255,.055);border:1px solid var(--line2);align-self:flex-start;
+  animation:fade .25s ease;
+}
+.bubble.me{align-self:flex-end;background:rgba(18,183,106,.14);border-color:rgba(18,183,106,.28)}
+.bubble b{color:var(--gold-l);font-weight:800}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.card-btn{
+  border-radius:15px;padding:11px 10px;text-align:right;
+  background:linear-gradient(160deg, rgba(255,255,255,.065), rgba(255,255,255,.018));
+  border:1px solid var(--line2);transition:transform .12s, border-color .2s;
+  position:relative;
+}
+.card-btn:active{transform:scale(.97)}
+.card-btn b{display:block;font-size:12.5px;font-weight:900;margin-bottom:2px}
+.card-btn small{font-size:10px;color:var(--muted);line-height:1.35;display:block}
+.card-btn.wide{grid-column:1/-1}
+.card-btn.risk{border-color:rgba(239,83,80,.3);background:linear-gradient(160deg,rgba(239,83,80,.1),rgba(239,83,80,.02))}
+.card-btn.close{background:linear-gradient(165deg,#19d07c,#0e9a5a);border-color:transparent}
+.card-btn.close b,.card-btn.close small{color:#04150d}
+.card-btn.close small{opacity:.75}
+
+/* ===== modal & toast ===== */
+.overlay{
+  position:fixed;inset:0;z-index:60;background:rgba(3,7,6,.78);backdrop-filter:blur(8px);
+  display:grid;place-items:center;padding:20px;animation:fade .22s ease;
+}
+.modal{
+  width:100%;max-width:380px;border-radius:22px;padding:22px 18px;text-align:center;
+  background:linear-gradient(170deg,#10201b,#0a1310);
+  border:1px solid rgba(230,193,90,.28);box-shadow:0 30px 60px -20px #000;
+  animation:pop .3s cubic-bezier(.2,.9,.3,1.2);
+}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.modal .big{font-size:40px;line-height:1;margin-bottom:8px}
+.modal h3{font-size:18px;font-weight:900;margin-bottom:6px}
+.modal p{font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.6}
+.toast{
+  position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);
+  z-index:70;background:rgba(14,26,22,.98);border:1px solid var(--line);
+  color:var(--ink);font-size:12.5px;font-weight:700;padding:10px 16px;border-radius:99px;
+  box-shadow:0 18px 40px -16px #000;opacity:0;transition:all .3s cubic-bezier(.2,.8,.2,1);
+  pointer-events:none;max-width:90vw;text-align:center;
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* welcome */
+.welcome{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;justify-content:center;
+  background:
+    radial-gradient(600px 400px at 50% 18%, rgba(18,183,106,.28), transparent 65%),
+    linear-gradient(180deg,#050b09,#0a1512);}
+.welcome-inner{max-width:470px;width:100%;margin:0 auto;padding:0 22px calc(30px + env(safe-area-inset-bottom));text-align:center}
+.welcome .logo{
+  width:88px;height:88px;margin:0 auto 18px;border-radius:26px;display:grid;place-items:center;
+  background:linear-gradient(160deg,#1a3f30,#0a1814);border:1px solid rgba(230,193,90,.4);
+  box-shadow:0 24px 50px -22px rgba(18,183,106,.7), inset 0 0 30px rgba(18,183,106,.18);
+}
+.welcome .logo svg{width:48px;height:48px}
+.welcome h1{font-size:30px;font-weight:900;letter-spacing:-.5px;margin-bottom:8px}
+.welcome h1 em{color:var(--gold);font-style:normal}
+.welcome p{font-size:13.5px;color:var(--muted);line-height:1.7;margin-bottom:20px}
+.welcome .steps{display:flex;gap:8px;margin-bottom:22px;text-align:right}
+.welcome .steps div{flex:1;background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:13px;padding:9px;font-size:10.5px;color:var(--muted)}
+.welcome .steps b{display:block;color:var(--gold-l);font-size:11.5px;margin-bottom:2px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="pitch-lines"></div>
+
+  <!-- ============ HUD ============ -->
+  <header class="hud">
+    <div class="hud-top">
+      <div class="avatar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#e6c15a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.1 4.6 5 .6-3.7 3.4 1 4.9L12 14.2 7.6 16.5l1-4.9L4.9 8.2l5-.6L12 3z"/></svg>
+        <span class="lvl" id="lvlBadge">1</span>
+      </div>
+      <div class="brand">
+        <b>سمسار <em>عيبة</em></b>
+        <span id="rankTitle">وكيل مبتدئ</span>
+      </div>
+      <div class="money">
+        <small>الرصيد</small>
+        <b id="balanceTxt">$0</b>
+      </div>
+    </div>
+    <div class="xpbar">
+      <span id="xpTxt">0 / 120</span>
+      <div class="track"><div class="fill" id="xpFill"></div></div>
+      <span>خبرة</span>
+    </div>
+    <div class="hud-stats">
+      <div class="pill"><span>صفقات</span><b id="dealsTxt">0</b></div>
+      <div class="pill gold"><span>عمولات</span><b id="earnedTxt">$0</b></div>
+      <div class="pill"><span>مكتب</span><b id="officeTxt">0/15</b></div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============ OFFERS ============ -->
+    <section class="screen" id="screen-offers">
+      <div class="sec-title">
+        <h2>العروض الواصلة</h2>
+        <span class="sub" id="offersSub">٣ عروض</span>
+      </div>
+      <div id="offersList"></div>
+      <div id="offersEmpty" class="hide">
+        <div class="hint">مفيش عروض دلوقتي. خلّص صفقة أو استنى شوية ومدير رياضي هيكلمك.</div>
+        <button class="btn ghost" id="refreshBtn">اطلب عروض من علاقاتك</button>
+      </div>
+    </section>
+
+    <!-- ============ LEAGUE ============ -->
+    <section class="screen hide" id="screen-league">
+      <div class="league-head">
+        <b>دوري الأندية</b>
+        <span id="leagueRound">الجولة ١ · الدوري المصري الممتاز</span>
+      </div>
+      <table class="tbl" id="leagueTbl">
+        <thead><tr><th>#</th><th>النادي</th><th>لعب</th><th>فارق</th><th>نقاط</th><th>الحالة</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="hint" style="margin-top:14px">الجدول بيتحرك مع كل صفقة بتخلصها. الأندية اللي بتقفل صفقات معاك بتتقوى وبتطلع في الترتيب.</div>
+    </section>
+
+    <!-- ============ SHOP ============ -->
+    <section class="screen hide" id="screen-shop">
+      <div class="sec-title">
+        <h2>متجر السمسار</h2>
+        <span class="sub">أدوات تساعدك في المفاوضات</span>
+      </div>
+      <div id="shopList"></div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section class="screen hide" id="screen-settings">
+      <div class="sec-title"><h2>الإعدادات</h2></div>
+      <div class="item">
+        <div class="ico">🔊</div>
+        <div class="body"><b>الأصوات</b><p>نغمات خفيفة مع كل خطوة في التفاوض</p></div>
+        <button class="btn ghost sm buy" id="soundBtn">مفتوح</button>
+      </div>
+      <div class="item">
+        <div class="ico">💾</div>
+        <div class="body"><b>الحفظ</b><p id="saveInfo">تلقائي على الجهاز</p></div>
+        <button class="btn ghost sm buy" id="saveBtn">احفظ</button>
+      </div>
+      <div class="item">
+        <div class="ico">📊</div>
+        <div class="body"><b>ملف السمسار</b><p id="profileTxt">—</p></div>
+      </div>
+      <div class="item">
+        <div class="ico">♻️</div>
+        <div class="body"><b>لعبة جديدة</b><p>هيمسح كل التقدم ويرجعك من الأول</p></div>
+        <button class="btn danger sm buy" id="resetBtn">امسح</button>
+      </div>
+      <div class="hint" style="margin-top:16px">سمسار عيبة · الإصدار ١.٠ — لعبة وكيل لاعبين. كل الأرقام بالدولار.</div>
+    </section>
+  </main>
+
+  <nav id="nav">
+    <button data-screen="offers" class="on">
+      <svg viewBox="0 0 24 24"><path d="M4 7h16v12H4z"/><path d="M8 7V5h8v2"/><path d="M4 12h16"/></svg>العروض</button>
+    <button data-screen="league">
+      <svg viewBox="0 0 24 24"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 01-10 0V4z"/><path d="M17 5h3v2a3 3 0 01-3 3"/><path d="M7 5H4v2a3 3 0 003 3"/></svg>الدوري</button>
+    <button data-screen="shop">
+      <svg viewBox="0 0 24 24"><path d="M6 7h12l1.5 12.5a1 1 0 01-1 1.1H5.5a1 1 0 01-1-1.1L6 7z"/><path d="M9 9V6a3 3 0 016 0v3"/></svg>المتجر</button>
+    <button data-screen="settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-2.7 1.1V21a2 2 0 11-4 0v-.1A1.6 1.6 0 006 19.4l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.6 1.6 0 003 15H3a2 2 0 110-4h.1A1.6 1.6 0 004.6 9L4.5 9a2 2 0 112.8-2.8l.1.1A1.6 1.6 0 0010 5.6V5a2 2 0 114 0v.1a1.6 1.6 0 002.7 1.1l.1-.1a2 2 0 112.8 2.8l-.1.1A1.6 1.6 0 0021 11h.1a2 2 0 110 4H21z"/></svg>الإعدادات</button>
+  </nav>
+</div>
+
+<div id="sheetHost"></div>
+<div id="modalHost"></div>
+<div class="toast" id="toast"></div>
+<script>
+/* ============================================================
+   سمسار عيبة — لعبة وكيل لاعبين
+   ============================================================ */
+'use strict';
+
+/* ---------- بيانات الأندية ---------- */
+const CLUBS = [
+  // الدوري المصري
+  {id:'AHL', name:'الأهلي',            crest:'AHL', color:'#d32f2f', tier:1, str:92, league:1},
+  {id:'ZAM', name:'الزمالك',           crest:'ZAM', color:'#e8e8e8', tier:1, str:88, league:1},
+  {id:'PYR', name:'بيراميدز',          crest:'PYR', color:'#2f6bd8', tier:1, str:84, league:1},
+  {id:'MAS', name:'المصري',            crest:'MAS', color:'#12a35c', tier:1, str:78, league:1},
+  {id:'ISM', name:'الإسماعيلي',        crest:'ISM', color:'#e0b21b', tier:1, str:72, league:1},
+  {id:'CER', name:'سيراميكا كليوباترا',crest:'CER', color:'#e2672b', tier:1, str:70, league:1},
+  {id:'FUT', name:'مودرن فيوتشر',      crest:'FUT', color:'#17a2a2', tier:1, str:69, league:1},
+  {id:'ITT', name:'الاتحاد السكندري',  crest:'ITT', color:'#0f7a3d', tier:1, str:66, league:1},
+  // الخليج
+  {id:'HIL', name:'الهلال',            crest:'HIL', color:'#1f5fd0', tier:2, str:90, league:2},
+  {id:'NAS', name:'النصر',             crest:'NAS', color:'#e8c11c', tier:2, str:87, league:2},
+  {id:'ITTH',name:'الاتحاد',           crest:'ITH', color:'#111111', tier:2, str:85, league:2},
+  {id:'SHB', name:'الشباب',            crest:'SHB', color:'#d8d8d8', tier:2, str:76, league:2},
+  {id:'SAD', name:'السد',              crest:'SAD', color:'#b02a2a', tier:2, str:79, league:2},
+  {id:'DUH', name:'الدحيل',            crest:'DUH', color:'#7a1f3d', tier:2, str:77, league:2},
+  // أوروبا
+  {id:'MCI', name:'مانشستر سيتي',      crest:'MCI', color:'#6cabdd', tier:3, str:95, league:3},
+  {id:'LIV', name:'ليفربول',           crest:'LIV', color:'#c8102e', tier:3, str:93, league:3},
+  {id:'ARS', name:'آرسنال',            crest:'ARS', color:'#ef0107', tier:3, str:91, league:3},
+  {id:'RMA', name:'ريال مدريد',        crest:'RMA', color:'#e8e8e8', tier:3, str:96, league:3},
+  {id:'BAR', name:'برشلونة',           crest:'BAR', color:'#a50044', tier:3, str:92, league:3},
+  {id:'BAY', name:'بايرن ميونخ',       crest:'BAY', color:'#dc052d', tier:3, str:94, league:3},
+  {id:'PSG', name:'باريس سان جيرمان',  crest:'PSG', color:'#0b2b5b', tier:3, str:90, league:3},
+  {id:'INT', name:'إنتر ميلان',        crest:'INT', color:'#0b1b3a', tier:3, str:89, league:3},
+];
+
+const FIRST = ['كريم','أحمد','محمد','يوسف','مصطفى','عمر','زياد','حسام','طارق','مروان','سيف','إبراهيم','عبدالله','رمضان','أيمن','نادر','شادي','حازم','بلال','ميدو','أنس','خالد','سامح','وليد'];
+const LAST  = ['الشناوي','عبدالحميد','سليمان','فathy','حسن','اليماني','كامل','صالح','الجزار','مرسي','الديب','شلبي','عبدالغني','الشيشيني','رمضان','فهمي','الزيات','بدر','سعيد','الطيب','عرفة','منصور','الطويل','قنديل'];
+const POS   = ['حارس مرمى','ظهير أيمن','ظهير أيسر','قلب دفاع','وسط مدافع','وسط ملعب','صانع ألعاب','جناح أيمن','جناح أيسر','مهاجم صريح'];
+
+/* ---------- المتجر ---------- */
+const SHOP = [
+  {id:'suit',    icon:'shirt', name:'بدلة إيطالية',   price:1800,  desc:'أول انطباع بيفرق. تبدأ كل تفاوض بثقة +14.'},
+  {id:'book',    icon:'book', name:'دفتر علاقات',    price:4200,  desc:'أسماء المديرين الرياضيين في جيبك. قيمة الصفقات +15%.'},
+  {id:'sec',     icon:'phone', name:'سكرتيرة',        price:3200,  desc:'ترد على التليفون وتظبط المواعيد. صبر النادي +10 وعرض رابع دايمًا.'},
+  {id:'watch',   icon:'watch', name:'ساعة فاخرة',     price:7000,  desc:'الفلوس بتتكلم. صبر النادي +18 في كل تفاوض.'},
+  {id:'lawyer',  icon:'scale', name:'محامي عقود',     price:9500,  desc:'بيفهم في البنود. عمولتك الأساسية +1.5% في كل صفقة.'},
+  {id:'scout',   icon:'eye', name:'سكاوت',          price:18000, desc:'بيجيب عروض من أندية أكبر بدري. قيمة الصفقات +10% ويفتح أوروبا أسرع.'},
+  {id:'office',  icon:'building', name:'تجهيز المكتب',   price:26000, desc:'مكتب على مستوى. ثقة +10، صبر +10، وعمولة +0.5%.'},
+];
+
+const ICONS = {
+  shirt:'<path d="M8 3l4 2 4-2 4 3-2 4-2-1v11H8V9L6 10 4 6l4-3z"/>',
+  book:'<path d="M5 4h11a2 2 0 012 2v14H7a2 2 0 01-2-2V4z"/><path d="M8 8h6M8 12h6"/>',
+  phone:'<path d="M7 3h10v18H7z"/><path d="M11 18h2"/>',
+  watch:'<circle cx="12" cy="12" r="5"/><path d="M9.5 7.2V3.5h5v3.7M9.5 16.8v3.7h5v-3.7"/><path d="M12 10v2.6l1.8.9"/>',
+  scale:'<path d="M12 4v16M7.5 20h9"/><path d="M4.5 8h15"/><path d="M4.5 8L2.5 13h4L4.5 8zM19.5 8L17.5 13h4l-2-5z"/>',
+  eye:'<path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/>',
+  building:'<path d="M4 21V6.5L12 3v18"/><path d="M12 21h8V10.5L12 7"/><path d="M7 9.5h2M7 13.5h2M7 17.5h2M15.5 12.5h1M15.5 16.5h1"/>',
+  handshake:'<path d="M3 11.5l3-3 4 2 2-2 4 2 4-2 1 3-3 4.5-3.5-.8-2.5 1.8-3-1.4L4 13z"/>',
+  briefcase:'<path d="M3.5 8h17v11.5h-17z"/><path d="M9 8V5.2h6V8"/><path d="M3.5 13h17"/>',
+  warn:'<path d="M12 4l9 16.5H3L12 4z"/><path d="M12 10v4.5M12 17.3v.4"/>',
+  volume:'<path d="M4.5 10v4h3l4 3.2V6.8L7.5 10h-3z"/><path d="M16 9.2a4 4 0 010 5.6M18.5 7a7 7 0 010 10"/>',
+  save:'<path d="M5 4h11l3.5 3.5V20H5z"/><path d="M8.5 4v5h7V4M8.5 20v-6h7v6"/>',
+  chart:'<path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/>',
+  refresh:'<path d="M20 12a8 8 0 10-3.2 6.4"/><path d="M20 5.5v7h-7"/>',
+  check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.7 2.7L16.2 9.4"/>',
+  trophy:'<path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 01-10 0V4z"/><path d="M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/>'
+};
+function icon(name, cls=''){
+  const p = ICONS[name] || '';
+  return `<svg class="svgi ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+}
+const RANKS = ['وكيل مبتدئ','وكيل لاعبين','وكيل معتمد','سمسار محترف','سمسار كبير','وكيل دولي','سمسار عالمي','أسطورة السمسرة'];
+
+/* ---------- أدوات ---------- */
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const rnd = (a,b)=>a+Math.random()*(b-a);
+const ri  = (a,b)=>Math.floor(rnd(a,b+1));
+const pick = a=>a[Math.floor(Math.random()*a.length)];
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const arNum = n=>new Intl.NumberFormat('en-US').format(n);
+
+const LRI='\u2066', PDI='\u2069', RLM='\u200F';
+function money(n){
+  n = Math.round(n);
+  let s;
+  if(Math.abs(n) >= 1e6) s = '$' + (n/1e6).toFixed(n%1e6===0?0:2).replace(/\.00$/,'') + 'M';
+  else if(Math.abs(n) >= 1000) s = '$' + (n/1000).toFixed(n%1000===0?0:1).replace(/\.0$/,'') + 'K';
+  else s = '$' + arNum(n);
+  return LRI + s + PDI;
+}
+function moneyFull(n){ return LRI + '$' + arNum(Math.round(n)) + PDI; }
+function pct(v){ return LRI + (+v).toFixed(1) + '%' + PDI; }
+function num(v){ return LRI + v + PDI; }
+function xpNeeded(level){ return 120 + (level-1)*90; }
+
+/* ---------- الحالة ---------- */
+const SAVE_KEY = 'samsar_la3iba_v1';
+let S = null;
+
+function newLeague(){
+  const teams = CLUBS.filter(c=>c.league===1).map(c=>({id:c.id,name:c.name,color:c.color,str:c.str,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0}));
+  return {round:1, teams};
+}
+function newGame(){
+  return {
+    v:1, balance:2500, exp:0, level:1, deals:0, earned:0, failed:0,
+    offers:[], league:newLeague(), owned:[], sound:true, seenIntro:false,
+    offerSeq:0, bestDeal:0
+  };
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return newGame();
+    const d = JSON.parse(raw);
+    if(!d || d.v !== 1) return newGame();
+    const base = newGame();
+    return Object.assign(base, d);
+  }catch(e){ return newGame(); }
+}
+function save(){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
+  const si = $('#saveInfo'); if(si) si.textContent = 'محفوظ · ' + new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+}
+function owns(id){ return S.owned.includes(id); }
+/* ---------- واجهة: شريط الحالة ---------- */
+function renderHUD(){
+  $('#balanceTxt').textContent = money(S.balance);
+  $('#dealsTxt').textContent = S.deals;
+  $('#earnedTxt').textContent = money(S.earned);
+  $('#officeTxt').textContent = Math.min(S.deals,15) + '/15';
+  $('#lvlBadge').textContent = S.level;
+  $('#rankTitle').textContent = RANKS[Math.min(S.level-1, RANKS.length-1)];
+  const need = xpNeeded(S.level);
+  $('#xpTxt').innerHTML = num(S.exp + ' / ' + need);
+  $('#xpFill').style.width = clamp(S.exp/need*100,0,100) + '%';
+  $('#profileTxt').textContent = `${S.deals} صفقة ناجحة · ${S.failed} صفقة وقعت · أعلى عمولة ${money(S.bestDeal)}`;
+}
+
+/* ---------- توليد العروض ---------- */
+function allowedTiers(){
+  const t = [1];
+  const lvl2 = owns('scout') ? 2 : 3;
+  const lvl3 = owns('scout') ? 5 : 6;
+  if(S.level >= lvl2) t.push(2);
+  if(S.level >= lvl3) t.push(3);
+  return t;
+}
+function valueRange(tier){
+  if(tier === 1) return [400e3, 6e6];
+  if(tier === 2) return [4e6, 30e6];
+  return [25e6, 140e6];
+}
+function makeOffer(){
+  const tiers = allowedTiers();
+  // أوزان: الأندية المحلية أكتر في الأول
+  const tier = tiers.length === 1 ? 1 : (Math.random() < 0.55 ? tiers[0] : pick(tiers.slice(1)));
+  const pool = CLUBS.filter(c=>c.tier===tier);
+  const club = pick(pool);
+  let [lo,hi] = valueRange(tier);
+  let value = rnd(lo,hi);
+  if(owns('book')) value *= 1.15;
+  if(owns('scout')) value *= 1.10;
+  value = Math.round(value/50e3)*50e3;
+  const age = ri(17,33);
+  let baseComm = 4 + ri(0,2) + (owns('lawyer')?1.5:0) + (owns('office')?0.5:0);
+  baseComm = Math.round(baseComm*2)/2;
+  return {
+    id: 'of' + (++S.offerSeq) + '_' + Date.now().toString(36),
+    clubId: club.id, tier,
+    player: pick(FIRST) + ' ' + pick(LAST),
+    pos: pick(POS), age,
+    value,
+    salary: Math.round(value*0.14/10e3)*10e3,
+    bonus: Math.round(value*0.05/10e3)*10e3,
+    baseComm,
+    dir: pick(['ماجد الشربيني','هاني أبو ريدة','أيمن صلاح','طارق العشري','سامي الشيشيني','وليد عبد اللطيف','حسام غالي','محمد فضل'])
+  };
+}
+function fillOffers(){
+  const max = owns('sec') ? 4 : 3;
+  while(S.offers.length < max) S.offers.push(makeOffer());
+}
+function clubOf(id){ return CLUBS.find(c=>c.id===id) || CLUBS[0]; }
+
+/* ---------- شاشة العروض ---------- */
+function renderOffers(){
+  fillOffers();
+  const list = $('#offersList');
+  $('#offersSub').textContent = S.offers.length + ' عروض متاحة';
+  list.innerHTML = S.offers.map(o=>{
+    const c = clubOf(o.clubId);
+    const est = o.value * o.baseComm/100;
+    return `<article class="offer ${o.tier===2?'tier2':''} ${o.tier===3?'tier3':''}">
+      <div class="offer-top">
+        <div class="crest" style="background:linear-gradient(160deg,${c.color},${shade(c.color)});color:${textOn(c.color)}">${c.crest}</div>
+        <div class="who"><b>${c.name}</b><span>المدير الرياضي: ${o.dir}</span></div>
+        <span class="tag ${o.tier===3?'hot':''}">${o.tier===1?'محلي':o.tier===2?'خليجي':'أوروبي'}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <div style="flex:1;min-width:0">
+          <b style="font-size:14px">${o.player}</b>
+          <div style="font-size:11px;color:var(--muted)">${o.pos} · ${o.age} سنة</div>
+        </div>
+      </div>
+      <div class="offer-grid">
+        <div class="kv"><small>قيمة الصفقة</small><b class="au">${money(o.value)}</b></div>
+        <div class="kv"><small>عمولتك المتوقعة</small><b class="g">${money(est)}</b></div>
+        <div class="kv"><small>الراتب السنوي</small><b>${money(o.salary)}</b></div>
+        <div class="kv"><small>مقدم التوقيع</small><b>${money(o.bonus)}</b></div>
+      </div>
+      <div class="row">
+        <button class="btn" data-nego="${o.id}">ابدأ التفاوض</button>
+        <button class="btn ghost" style="flex:0 0 84px" data-skip="${o.id}">ارفض</button>
+      </div>
+    </article>`;
+  }).join('');
+  $('#offersEmpty').classList.toggle('hide', S.offers.length>0);
+}
+function textOn(hex){
+  try{
+    const n = parseInt(hex.slice(1),16);
+    const r=(n>>16)&255, g=(n>>8)&255, b=n&255;
+    const lum = (0.299*r + 0.587*g + 0.114*b)/255;
+    return lum > 0.55 ? '#0a1310' : '#ffffff';
+  }catch(e){ return '#0a1310'; }
+}
+function shade(hex){
+  // لون أغمق بسيط للكريست
+  try{
+    const n = parseInt(hex.slice(1),16);
+    const r = Math.max(0,((n>>16)&255)-90), g = Math.max(0,((n>>8)&255)-90), b = Math.max(0,(n&255)-90);
+    return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+  }catch(e){ return hex; }
+}
+
+/* ---------- الدوري ---------- */
+function renderLeague(){
+  const L = S.league;
+  const rows = [...L.teams].sort((a,b)=> b.pts-a.pts || (b.gf-b.ga)-(a.gf-a.ga) || b.gf-a.gf);
+  $('#leagueRound').textContent = `الجولة ${L.round} · الدوري المصري الممتاز`;
+  $('#leagueTbl').querySelector('tbody').innerHTML = rows.map((t,i)=>{
+    const gd = t.gf-t.ga;
+    const status = i===0 ? 'بطل' : i<3 ? 'متصدر' : i>=rows.length-2 ? 'هبوط' : 'مستقر';
+    const cls = i===0?'top':i>=rows.length-2?'bot':'';
+    const me = S.lastClub === t.id ? ' me' : '';
+    return `<tr class="${me.trim()}">
+      <td class="pos ${cls}">${i+1}</td>
+      <td class="club"><span class="dot" style="background:${t.color}"></span>${t.name}</td>
+      <td>${t.p}</td><td>${num((gd>0?'+':'')+gd)}</td><td><b>${t.pts}</b></td>
+      <td style="font-size:10.5px;color:${i===0?'var(--gold-l)':i>=rows.length-2?'#ffb3b1':'var(--muted)'}">${status}</td>
+    </tr>`;
+  }).join('');
+}
+function simulateRound(bonusClubId){
+  const L = S.league;
+  const teams = [...L.teams];
+  // خلط
+  for(let i=teams.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [teams[i],teams[j]]=[teams[j],teams[i]]; }
+  const boost = t => t.str + (t.id===bonusClubId ? 8 : 0);
+  for(let i=0;i<teams.length;i+=2){
+    const a = teams[i], b = teams[i+1];
+    if(!b) break;
+    const pa = boost(a), pb = boost(b);
+    const diff = (pa-pb)/40;
+    const roll = Math.random() + diff*0.35;
+    let ga, gb;
+    if(roll > 0.62){ ga = ri(1,3); gb = ri(0,1); if(gb>=ga) ga = gb+1; }
+    else if(roll < 0.38){ gb = ri(1,3); ga = ri(0,1); if(ga>=gb) gb = ga+1; }
+    else { ga = gb = ri(0,2); }
+    a.p++; b.p++; a.gf+=ga; a.ga+=gb; b.gf+=gb; b.ga+=ga;
+    if(ga>gb){ a.w++; a.pts+=3; b.l++; }
+    else if(gb>ga){ b.w++; b.pts+=3; a.l++; }
+    else { a.d++; b.d++; a.pts++; b.pts++; }
+  }
+  L.round++;
+}
+/* ---------- المتجر ---------- */
+function renderShop(){
+  $('#shopList').innerHTML = SHOP.map(it=>{
+    const owned = owns(it.id);
+    const can = S.balance >= it.price;
+    return `<article class="item ${owned?'owned':''}">
+      <div class="ico">${icon(it.icon)}</div>
+      <div class="body">
+        <b>${it.name}</b>
+        <p>${bidiNums(it.desc)}</p>
+      </div>
+      <div class="buy">
+        ${owned
+          ? '<span class="tag" style="color:#7ee2b0;border-color:rgba(18,183,106,.35);background:rgba(18,183,106,.1)">معاك ✓</span>'
+          : `<button class="btn ${can?'gold':'ghost'} sm" data-buy="${it.id}" ${can?'':'disabled'} style="min-width:88px"><span class="price">${money(it.price)}</span></button>`}
+      </div>
+    </article>`;
+  }).join('');
+}
+function bidiNums(t){
+  return String(t).replace(/([+\-−])(\d+(?:\.\d+)?%?)/g, (m,sg,d)=> num(sg+d));
+}
+function buy(id){
+  const it = SHOP.find(x=>x.id===id);
+  if(!it || owns(id)) return;
+  if(S.balance < it.price){ toast('الرصيد مش كفاية'); return; }
+  S.balance -= it.price;
+  S.owned.push(id);
+  if(id==='sec') fillOffers();
+  save(); renderAll();
+  beep(660); haptic(20);
+  toast('اشتريت: ' + it.name);
+}
+
+/* ---------- الإعدادات ---------- */
+function renderSettings(){
+  $('#soundBtn').textContent = S.sound ? 'مفتوح' : 'مقفول';
+  $('#soundBtn').classList.toggle('ghost', !S.sound);
+  renderHUD();
+}
+
+/* ---------- أدوات واجهة ---------- */
+let toastT = null;
+function toast(msg, ms=2000){
+  const el = $('#toast');
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(()=>el.classList.remove('on'), ms);
+}
+function modal(html){
+  const host = $('#modalHost');
+  host.innerHTML = `<div class="overlay" id="ovl"><div class="modal">${html}</div></div>`;
+  return host;
+}
+function closeModal(){ $('#modalHost').innerHTML = ''; }
+
+/* صوت خفيف */
+let AC = null;
+function beep(freq=520, dur=0.08, type='sine', gain=0.05){
+  if(!S || !S.sound) return;
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.value = gain;
+    o.connect(g); g.connect(AC.destination);
+    o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + dur);
+    o.stop(AC.currentTime + dur + 0.02);
+  }catch(e){}
+}
+function haptic(ms=12){ try{ navigator.vibrate && navigator.vibrate(ms); }catch(e){} }
+
+/* ---------- تنقّل ---------- */
+function go(screen){
+  $$('.screen').forEach(s=>s.classList.add('hide'));
+  const el = $('#screen-'+screen);
+  if(el){ el.classList.remove('hide'); el.style.animation='none'; void el.offsetWidth; el.style.animation=''; }
+  $$('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.screen===screen));
+  $('#main').scrollTop = 0;
+  if(screen==='league') renderLeague();
+  if(screen==='shop') renderShop();
+  if(screen==='settings') renderSettings();
+  if(screen==='offers') renderOffers();
+}
+function renderAll(){
+  renderHUD(); renderOffers(); renderLeague(); renderShop();
+}
+/* ============================================================
+   التفاوض
+   ============================================================ */
+let NEG = null;
+
+const ME_TALK = [
+  '«اللاعب ده ابن النادي وبيلعب بقلب. الفلوس مش كل حاجة.»',
+  '«أنا مش ببيع وهم، أنا بجيب لك لاعب يفرق معاك ٥ سنين.»',
+  '«اتكلم مع أي مدرب اشتغل معاه، هقولك نفس الكلام.»',
+  '«الراجل ده محترم ومنضبط، مش هيعمل لك مشاكل في الدريسينج روم.»'
+];
+const CLUB_TALK = [
+  '«كلامك مقنع يا أستاذ، خلّينا نكمل.»',
+  '«أنا حاسس إنك فاهم شغلك.»',
+  '«طيب… أنا معاك في المبدأ.»',
+  '«الرئيس بيحب اللاعيبة اللي عندها شخصية، وده واضح.»'
+];
+const ME_PUSH = [
+  '«عمولتي لازم تبقى {c}، أنا اللي جايب اللاعب ده ليك.»',
+  '«{c} مش رقم كبير على صفقة زي دي.»',
+  '«شوف السوق، كل الوكلاء بياخدوا أكتر من {c}.»'
+];
+const CLUB_PUSH = [
+  '«استنى استنى… الرقم ده عالي شوية.»',
+  '«أنا مش مقتنع بالعمولة دي، بس اسمعني.»',
+  '«الرئيس هيقول إيه لما يشوف الفاتورة؟»'
+];
+const CLUB_WAIT = [
+  '«خليني أكلم الرئيس وأرجعلك.»',
+  '«استنى… ممكن نظبط مكافأة إضافية.»',
+  '«تمام، خلّيني أشوف الميزانية تاني.»'
+];
+
+function openNego(offerId){
+  const o = S.offers.find(x=>x.id===offerId);
+  if(!o) return;
+  const c = clubOf(o.clubId);
+  const startTrust = 50 + (owns('suit')?14:0) + (owns('office')?10:0);
+  const startPat = 100 + (owns('sec')?10:0) + (owns('watch')?18:0) + (owns('office')?10:0);
+  NEG = {o, c, trust: startTrust, patience: startPat, maxPat: startPat, demand: o.baseComm, log: [], done:false, busy:false};
+  NEG.log.push({who:'club', text:`أهلاً يا كابتن. ${o.player} لاعب يهمنا جدًا. إحنا بنعرض ${money(o.value)} و${money(o.salary)} في السنة.`});
+  NEG.log.push({who:'me', text:`أهلاً ${o.dir}. خلّينا نتكلم في العمولة: ${pct(o.baseComm)} وأنا أظبطلك التوقيع.`});
+  renderSheet();
+  beep(430,0.09,'triangle',0.04);
+}
+
+function renderSheet(){
+  const {o,c} = NEG;
+  const comm = o.value * NEG.demand/100;
+  const host = $('#sheetHost');
+  host.innerHTML = `<div class="sheet" id="sheet">
+    <div class="sheet-head">
+      <button class="iconbtn" id="closeNego" aria-label="رجوع">✕</button>
+      <div class="t"><b>${c.name} · ${o.player}</b><span>${o.pos} · ${o.age} سنة · ${o.dir}</span></div>
+      <div class="crest" style="background:linear-gradient(160deg,${c.color},${shade(c.color)});width:34px;height:34px;font-size:11px">${c.crest}</div>
+    </div>
+    <div class="sheet-body">
+      <div class="deal-banner">
+        <div><small>قيمة الصفقة</small><div class="v">${money(o.value)}</div></div>
+        <div style="text-align:left"><small>عمولتك لو قفلت</small><div class="v" style="color:var(--green)">${money(comm)}</div></div>
+      </div>
+
+      <div class="offer-grid" style="margin-bottom:12px">
+        <div class="kv"><small>الراتب السنوي</small><b>${money(o.salary)}</b></div>
+        <div class="kv"><small>مقدم التوقيع</small><b>${money(o.bonus)}</b></div>
+      </div>
+
+      <div class="meter">
+        <div class="lab"><span>ثقة النادي</span><b>${num(Math.round(NEG.trust)+'%')}</b></div>
+        <div class="track"><div class="fill trust" style="width:${clamp(NEG.trust,0,100)}%"></div></div>
+      </div>
+      <div class="meter">
+        <div class="lab"><span>صبر النادي</span><b>${num(Math.round(NEG.patience)+'%')}</b></div>
+        <div class="track"><div class="fill pat" style="width:${clamp(NEG.patience/NEG.maxPat*100,0,100)}%"></div></div>
+      </div>
+      <div class="meter">
+        <div class="lab"><span>العمولة المطلوبة</span><b>${pct(NEG.demand)}</b></div>
+        <div class="track"><div class="fill comm" style="width:${clamp(NEG.demand/15*100,0,100)}%"></div></div>
+      </div>
+
+      <div class="chat" id="chat">${NEG.log.map(m=>`<div class="bubble ${m.who==='me'?'me':''}">${m.text}</div>`).join('')}</div>
+
+      <div class="cards" id="cards">
+        <button class="card-btn" data-act="talk"><b>كلمة طيبة</b><small>ثقة ${num('+12')} · صبر ${num('−8')}</small></button>
+        <button class="card-btn" data-act="push"><b>فاوض على العمولة</b><small>عمولة ${num('+1.5%')} · ثقة ${num('−9')} · صبر ${num('−14')}</small></button>
+        <button class="card-btn" data-act="wait"><b>استنى وخلّيه يتحرك</b><small>صبر ${num('−12')} · ممكن يزوّد العرض</small></button>
+        <button class="card-btn risk" data-act="bluff"><b>ورقة الضغط</b><small>عمولة ${num('+3.5%')} · ثقة ${num('−20')} · خطر</small></button>
+        <button class="card-btn close wide" data-act="close"><b>اقفل الصفقة الآن</b><small>احتمال القبول ${num(Math.round(chance())+'%')}</small></button>
+      </div>
+    </div>
+  </div>`;
+  const ch = $('#chat'); ch.scrollTop = ch.scrollHeight;
+}
+
+function chance(){
+  if(!NEG) return 0;
+  const {o} = NEG;
+  return clamp(26 + NEG.trust*0.76 - Math.max(0, NEG.demand - o.baseComm)*11, 5, 95);
+}
+
+function log(who, text){ NEG.log.push({who, text}); }
+
+function act(kind){
+  if(!NEG || NEG.done || NEG.busy) return;
+  const {o} = NEG;
+  if(kind==='talk'){
+    NEG.trust = clamp(NEG.trust+12,0,100);
+    NEG.patience -= 8;
+    log('me', pick(ME_TALK)); log('club', pick(CLUB_TALK));
+    beep(560,0.07,'sine',0.04);
+  }
+  else if(kind==='push'){
+    NEG.demand = Math.min(15, +(NEG.demand+1.5).toFixed(1));
+    NEG.trust = clamp(NEG.trust-9,0,100);
+    NEG.patience -= 14;
+    log('me', pick(ME_PUSH).replace('{c}', pct(NEG.demand)));
+    log('club', pick(CLUB_PUSH));
+    beep(380,0.08,'square',0.035);
+  }
+  else if(kind==='wait'){
+    NEG.patience -= 12;
+    if(Math.random() < 0.6){
+      const add = Math.round(o.value*0.02/10e3)*10e3;
+      o.bonus += add;
+      NEG.trust = clamp(NEG.trust+5,0,100);
+      log('club', pick(CLUB_WAIT) + ` خد ${money(add)} زيادة على المقدم.`);
+      toast('النادي زوّد المقدم');
+    } else {
+      NEG.trust = clamp(NEG.trust-3,0,100);
+      log('club', '«مفيش جديد يا كابتن، نفس العرض.»');
+    }
+    beep(300,0.07,'sine',0.03);
+  }
+  else if(kind==='bluff'){
+    if(NEG.trust < 45){
+      log('me','«عندي عرض أحسن من نادي تاني، قرروا بسرعة.»');
+      log('club','«طيب… خلاص. مش هنقبل الأسلوب ده. الصفقة انتهت.»');
+      NEG.done = true;
+      finish(false, 'النادي حس إنك بتضغط عليه بزيادة وانسحب من التفاوض.');
+      return;
+    }
+    NEG.demand = Math.min(15, +(NEG.demand+3.5).toFixed(1));
+    NEG.trust = clamp(NEG.trust-20,0,100);
+    NEG.patience -= 22;
+    log('me','«في نادي تاني جاهز يدفع أكتر، فأنا مش مستعجل.»');
+    log('club','«كلامك بيزعل… بس خلّينا نشوف الرقم.»');
+    beep(300,0.1,'sawtooth',0.03);
+  }
+  else if(kind==='close'){
+    NEG.busy = true;
+    renderSheet();
+    $('#cards').innerHTML = `<div class="card-btn wide" style="text-align:center"><b>بيستشير الرئيس…</b><small>لحظات</small></div>`;
+    setTimeout(()=>{
+      const ok = Math.random()*100 < chance();
+      finish(ok);
+    }, 850);
+    return;
+  }
+
+  if(NEG.patience <= 0){
+    NEG.done = true;
+    log('club','«إحنا طولنا أوي يا كابتن. الصفقة اتلغت.»');
+    renderSheet();
+    setTimeout(()=>finish(false,'صبر النادي خلص وهو مش مقتنع، فسحب العرض.'), 700);
+    return;
+  }
+  renderSheet();
+  save();
+}
+
+function finish(ok, reason){
+  const {o,c} = NEG;
+  NEG.done = true;
+  let html = '';
+  if(ok){
+    const commission = o.value * NEG.demand/100;
+    const gain = clamp(Math.round(o.value/25000)+15, 20, 260);
+    S.balance += commission;
+    S.earned += commission;
+    S.deals++;
+    S.bestDeal = Math.max(S.bestDeal||0, commission);
+    S.lastClub = o.clubId;
+    const ups = gainExp(gain);
+    simulateRound(o.clubId);
+    const officeNow = S.deals >= 15 && !S.officeOpen;
+    if(officeNow) S.officeOpen = true;
+    S.offers = S.offers.filter(x=>x.id!==o.id);
+    fillOffers();
+    save(); renderAll(); closeSheet();
+    html = `<div class="bigico">${icon('check')}</div><h3>الصفقة تمت</h3>
+      <p>${o.player} انتقل لـ <b style="color:var(--gold-l)">${c.name}</b> على مبلغ ${money(o.value)}<br>
+      عمولتك <b style="color:#7ee2b0;font-size:15px">${moneyFull(commission)}</b> بنسبة ${pct(NEG.demand)}${RLM}</p>
+      <div class="row" style="margin-bottom:14px">
+        <div class="kv" style="flex:1"><small>خبرة</small><b class="g">${num('+'+gain)}</b></div>
+        <div class="kv" style="flex:1"><small>الرصيد</small><b class="au">${money(S.balance)}</b></div>
+        <div class="kv" style="flex:1"><small>صفقات</small><b>${S.deals}</b></div>
+      </div>
+      ${ups.length ? `<p style="color:var(--gold-l)">وصلت مستوى ${num(S.level)} — ${RANKS[Math.min(S.level-1,RANKS.length-1)]}</p>`:''}
+      <button class="btn" id="okBtn">كمّل</button>`;
+    beep(660,0.09,'sine',0.05); setTimeout(()=>beep(880,0.12,'sine',0.05),110);
+    haptic(30);
+    modal(html);
+    if(officeNow){
+      setTimeout(()=>{
+        modal(`<div class="bigico">${icon('building')}</div><h3>مكتبك اتفتح!</h3>
+          <p>15 صفقة وسمعتك سبقتك. بقى ليك مكتب باسمك، وده معناه عروض أكبر وعمولة أعلى من هنا ورايح.</p>
+          <button class="btn gold" id="okBtn">يلا بينا</button>`);
+        bindOk();
+      }, 1600);
+    }
+  } else {
+    S.failed = (S.failed||0)+1;
+    const gain = 10;
+    gainExp(gain);
+    S.lastClub = o.clubId;
+    simulateRound(o.clubId);
+    S.offers = S.offers.filter(x=>x.id!==o.id);
+    fillOffers();
+    save(); renderAll(); closeSheet();
+    html = `<div class="bigico">${icon('briefcase')}</div><h3>الصفقة وقعت</h3>
+      <p>${reason || 'النادي رفض الرقم في الآخر.'}<br>خدت ${num('+'+gain)} خبرة من المحاولة، وعلاقتك بالنادي لسه موجودة.</p>
+      <button class="btn ghost" id="okBtn">أرجع للعروض</button>`;
+    beep(180,0.18,'sawtooth',0.04);
+    haptic([20,60,20]);
+    modal(html);
+  }
+  bindOk();
+  NEG = null;
+}
+function bindOk(){
+  const b = $('#okBtn');
+  if(b) b.addEventListener('click', ()=>{ closeModal(); go('offers'); });
+}
+function closeSheet(){ $('#sheetHost').innerHTML=''; }
+
+function gainExp(n){
+  S.exp += n;
+  const ups = [];
+  while(S.exp >= xpNeeded(S.level)){
+    S.exp -= xpNeeded(S.level);
+    S.level++;
+    ups.push(S.level);
+  }
+  return ups;
+}
+/* ============================================================
+   التشغيل والأحداث
+   ============================================================ */
+function showWelcome(){
+  const host = $('#modalHost');
+  host.innerHTML = `<div class="welcome" id="welcome">
+    <div class="welcome-inner">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#e6c15a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/><path d="M12 7.5l1.7 3.6 3.9.5-2.9 2.7.8 3.8L12 16.3 8.5 18.1l.8-3.8-2.9-2.7 3.9-.5L12 7.5z"/>
+        </svg>
+      </div>
+      <h1>سمسار <em>عيبة</em></h1>
+      <p>أنت وكيل لاعبين. أندية بتكلمك، وأنت اللي بتفاوض على العمولة.<br>ثقة النادي وصبره هما رأس مالك.</p>
+      <div class="steps">
+        <div><b>١. عرض</b>نادي بيطلب لاعب</div>
+        <div><b>٢. تفاوض</b>ثقة وصبر وعمولة</div>
+        <div><b>٣. عمولة</b>تحوش وتشتري أدوات</div>
+      </div>
+      <button class="btn gold" id="startBtn">يلا نبدأ</button>
+      <div style="font-size:10.5px;color:var(--muted);margin-top:12px">اللعبة بتحفظ تقدمك على جهازك</div>
+    </div>
+  </div>`;
+  $('#startBtn').addEventListener('click', ()=>{
+    S.seenIntro = true; save(); $('#welcome').remove();
+    beep(520,0.1,'sine',0.05);
+  });
+}
+
+function confirmReset(){
+  modal(`<div class="bigico">${icon('warn')}</div><h3>لعبة جديدة؟</h3>
+    <p>هتمسح كل حاجة: الرصيد، الخبرة، الصفقات، والأدوات اللي اشتريتها.</p>
+    <div class="row"><button class="btn ghost" id="noBtn">لا خليني</button><button class="btn danger" id="yesBtn">امسح وابدأ</button></div>`);
+  $('#noBtn').addEventListener('click', closeModal);
+  $('#yesBtn').addEventListener('click', ()=>{
+    localStorage.removeItem(SAVE_KEY);
+    S = newGame(); S.seenIntro = true; save();
+    closeModal(); renderAll(); go('offers'); toast('لعبة جديدة، يلا بينا');
+  });
+}
+
+function wire(){
+  document.addEventListener('click', e=>{
+    const t = e.target.closest('[data-nego],[data-skip],[data-buy],[data-act],[data-screen]');
+    if(!t) return;
+    if(t.dataset.nego){ openNego(t.dataset.nego); return; }
+    if(t.dataset.skip){
+      S.offers = S.offers.filter(x=>x.id!==t.dataset.skip);
+      fillOffers(); save(); renderOffers(); toast('رفضت العرض');
+      beep(260,0.06,'sine',0.03);
+      return;
+    }
+    if(t.dataset.buy){ buy(t.dataset.buy); return; }
+    if(t.dataset.act){ act(t.dataset.act); return; }
+    if(t.dataset.screen){ go(t.dataset.screen); beep(480,0.04,'sine',0.025); return; }
+  });
+
+  document.addEventListener('click', e=>{
+    if(e.target.id === 'closeNego'){
+      if(NEG && !NEG.done){
+        modal(`<div class="bigico">${icon('warn')}</div><h3>تسيب التفاوض؟</h3>
+          <p>لو خرجت دلوقتي العرض بيروح لنادي تاني.</p>
+          <div class="row"><button class="btn ghost" id="noBtn">أكمل</button><button class="btn danger" id="yesBtn">اخرج</button></div>`);
+        $('#noBtn').addEventListener('click', closeModal);
+        $('#yesBtn').addEventListener('click', ()=>{
+          const id = NEG.o.id;
+          NEG = null; closeSheet(); closeModal();
+          S.offers = S.offers.filter(x=>x.id!==id);
+          fillOffers(); save(); renderOffers(); toast('سيبت التفاوض');
+        });
+      } else { closeSheet(); }
+    }
+    if(e.target.id === 'refreshBtn'){
+      if(S.offers.length >= (owns('sec')?4:3)){ toast('عندك عروض كفاية، ابدأ بواحد'); return; }
+      S.offers.push(makeOffer()); save(); renderOffers(); toast('وصلك عرض جديد');
+    }
+    if(e.target.id === 'soundBtn'){
+      S.sound = !S.sound; save(); renderSettings(); toast(S.sound?'الأصوات مفتوحة':'الأصوات مقفولة');
+      if(S.sound) beep(600,0.07);
+    }
+    if(e.target.id === 'saveBtn'){ save(); toast('اتحفظ'); }
+    if(e.target.id === 'resetBtn'){ confirmReset(); }
+  });
+}
+
+function init(){
+  S = load();
+  if(!S.league || !S.league.teams) S.league = newLeague();
+  fillOffers();
+  renderAll();
+  go('offers');
+  wire();
+  save();
+  if(!S.seenIntro) showWelcome();
+}
+
+let booted=false;
+function boot(){ if(booted) return; booted=true; init(); }
+document.addEventListener('DOMContentLoaded', boot);
+if(document.readyState !== 'loading') boot();
+</script>
+</body>
+</html>
