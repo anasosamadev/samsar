@@ -532,6 +532,12 @@ function money(n){
   return LRI + s + PDI;
 }
 function moneyFull(n){ return LRI + '$' + arNum(Math.round(n)) + PDI; }
+function moneyAr(n){
+  n = Math.round(n);
+  if(n >= 1e6) return (n/1e6).toFixed(2).replace(/\.?0+$/,'') + ' مليون دولار';
+  if(n >= 1e3) return Math.round(n/1e3) + ' ألف دولار';
+  return n + ' دولار';
+}
 function pct(v){ return LRI + (+v).toFixed(1) + '%' + PDI; }
 function num(v){ return LRI + v + PDI; }
 function xpNeeded(level){ return 120 + (level-1)*90; }
@@ -846,7 +852,7 @@ function openNego(offerId){
   const startTrust = 50 + (owns('suit')?14:0) + (owns('office')?10:0);
   const startPat = 100 + (owns('sec')?10:0) + (owns('watch')?18:0) + (owns('office')?10:0);
   NEG = {o, c, trust: startTrust, patience: startPat, maxPat: startPat, demand: o.baseComm, log: [], done:false, busy:false};
-  NEG.log.push({who:'club', text:`أهلاً يا كابتن. ${o.player} لاعب يهمنا جدًا. إحنا بنعرض ${money(o.value)} و${money(o.salary)} في السنة.`});
+  NEG.log.push({who:'club', text:`أهلاً يا كابتن. ${o.player} لاعب يهمنا جدًا. إحنا عارضين ${moneyAr(o.value)} قيمة الصفقة، والراتب السنوي ${moneyAr(o.salary)}.`});
   NEG.log.push({who:'me', text:`أهلاً ${o.dir}. خلّينا نتكلم في العمولة: ${pct(o.baseComm)} وأنا أظبطلك التوقيع.`});
   renderSheet();
   beep(430,0.09,'triangle',0.04);
